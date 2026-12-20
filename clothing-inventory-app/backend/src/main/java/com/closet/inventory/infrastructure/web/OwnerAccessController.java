@@ -5,6 +5,7 @@ import com.closet.inventory.domain.ShopCategory;
 import com.closet.inventory.domain.ShopOwner;
 import com.closet.inventory.domain.repository.ShopRepository;
 import jakarta.servlet.http.HttpSession;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import org.springframework.http.HttpStatus;
@@ -20,8 +21,8 @@ public class OwnerAccessController {
     public record Login(@Email @NotBlank String email,@NotBlank String password) {}
     public record Session(Long ownerId,String ownerName,String email,Shop shop) {}
     @PostMapping("/register") @ResponseStatus(HttpStatus.CREATED)
-    public Session register(@Valid @RequestBody Register r,HttpSession session) { ShopOwner owner=owners.register(r.name(),r.email(),r.password(),r.shopName(),r.category(),r.description(),r.town(),r.address(),r.phone(),r.openingTime(),r.closingTime(),r.imageUrl());session.setAttribute(OWNER_SESSION,owner.id());return reply(owner); }
-    @PostMapping("/login") public Session login(@Valid @RequestBody Login r,HttpSession session) { ShopOwner owner=owners.login(r.email(),r.password());session.setAttribute(OWNER_SESSION,owner.id());return reply(owner); }
+    public Session register(@Valid @RequestBody Register r,HttpServletRequest request,HttpSession session) { ShopOwner owner=owners.register(r.name(),r.email(),r.password(),r.shopName(),r.category(),r.description(),r.town(),r.address(),r.phone(),r.openingTime(),r.closingTime(),r.imageUrl());session.invalidate();request.getSession(true).setAttribute(OWNER_SESSION,owner.id());return reply(owner); }
+    @PostMapping("/login") public Session login(@Valid @RequestBody Login r,HttpServletRequest request,HttpSession session) { ShopOwner owner=owners.login(r.email(),r.password());session.invalidate();request.getSession(true).setAttribute(OWNER_SESSION,owner.id());return reply(owner); }
     @GetMapping("/me") public Session me(HttpSession session) { return reply(current(session,owners)); }
     @PostMapping("/logout") @ResponseStatus(HttpStatus.NO_CONTENT) public void logout(HttpSession session) { session.invalidate(); }
     static ShopOwner current(HttpSession session,OwnerAccessHandler owners) { Object id=session.getAttribute(OWNER_SESSION);if(!(id instanceof Long ownerId))throw new ResponseStatusException(HttpStatus.UNAUTHORIZED,"Please sign in as a shop owner");return owners.byId(ownerId); }

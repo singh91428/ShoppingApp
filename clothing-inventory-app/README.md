@@ -1,62 +1,63 @@
-# THREADS: Clothing Inventory Manager
+# Daltonganj Local Marketplace
 
-A complete starter inventory app using **Spring Boot (Gradle)**, **React (Vite)** and an **H2 file database**.
+A local marketplace starter built with Spring Boot, Gradle, React, and Vite. Customers can browse shops and products as guests, place pickup or delivery orders, and pay directly to the shop. Shop owners can register, sign in, manage their shop catalog, and maintain stock.
 
-## Features
-- Add clothing products with SKU, name, category, size, color, price and opening quantity.
-- Search by item name, SKU or category.
-- Edit products and quantities.
-- Press **+** to add one unit or **-** to remove one unit; quantity updates immediately after the API request.
-- Delete a product (with a confirmation dialog), changing the totals.
-- View matching-product count, matching-stock totals, low-stock items and total value.
-- Stock cannot go below zero; SKU must be unique.
-- Data persists in `backend/data/` between application restarts.
+## Backend structure
 
-## Requirements
-- Java 17+ and Gradle compatible with Spring Boot 3.5 (Gradle 8 recommended).
-- Node.js compatible with the included Vite release and npm.
-- Internet for initial dependency downloads.
-
-## Start backend
-```sh
-cd backend
-gradle bootRun
+```text
+backend/src/main/java/com/closet/inventory/
+  domain/          Shop, Product, Order, Money, and repository ports
+  application/     Storefront, owner, catalog, and order handlers
+  infrastructure/
+    persistence/   JPA records, Spring Data repositories, and adapters
+    security/      Password hashing
+    web/           REST controllers, session auth, request validation
 ```
-Backend API: http://localhost:8080/api/items
 
-If you prefer a Gradle Wrapper, generate it once using your installed Gradle: `gradle wrapper` and then use `./gradlew bootRun` (Windows: `gradlew.bat bootRun`). The wrapper files are not included here.
+## Run locally with the default H2 database
 
-## Start frontend (second terminal)
-```sh
+Terminal 1:
+
+```powershell
+cd backend
+$env:GRADLE_USER_HOME = "$PWD\.gradle-user-home"
+.\gradlew.bat bootRun
+```
+
+Terminal 2:
+
+```powershell
 cd frontend
 npm install
 npm run dev
 ```
-Open http://localhost:5173
 
-Vite forwards `/api` requests to the backend at port 8080. Run both servers.
+Open http://localhost:5173. The default local database is stored under `backend/data/`.
 
-## API routes
-| Method | Path | Purpose |
-|---|---|---|
-| GET | `/api/items?search=shirt` | List/search items |
-| POST | `/api/items` | Create item |
-| PUT | `/api/items/{id}` | Update item |
-| PATCH | `/api/items/{id}/stock` | Adjust stock by delta |
-| DELETE | `/api/items/{id}` | Delete item |
+## Use PostgreSQL
 
-Example stock change (subtract 2 units):
-```json
-{"delta": -2}
+PostgreSQL JDBC support is included. Create a PostgreSQL database and login, then start the backend with the `postgres` profile and environment variables:
+
+```powershell
+cd backend
+$env:GRADLE_USER_HOME = "$PWD\.gradle-user-home"
+$env:DB_URL = "jdbc:postgresql://localhost:5432/clothing_inventory"
+$env:DB_USERNAME = "clothing_app"
+$env:DB_PASSWORD = "your-database-password"
+.\gradlew.bat bootRun --args="--spring.profiles.active=postgres"
 ```
 
-Example item body for POST:
-```json
-{"name":"Oxford Shirt","sku":"SHIRT-001","category":"Shirts","size":"M","color":"Blue","price":999.00,"quantity":12}
-```
+## Main flows
 
-## Notes
-- This is a **local, single-user MVP**, not a public-production system. Add authentication, access controls, inventory movements/audit logging, stock transaction history and proper deployment database before exposing it online.
-- Delete means remove the entire product record; the - button means remove one physical unit.
-- Dashboard totals reflect current search results, not necessarily all items.
-- This project was packaged as source code; installation and end-to-end execution were not validated in this environment.
+- Guests browse categories and public shop/product listings.
+- Shop owners register a shop account and manage product details, picture URLs, prices, discounts, and stock.
+- Each shop can store up to 20 JPG, PNG, WEBP, or GIF photos (10 MB each). Owners upload and remove them from the shop photo gallery; customers see the gallery on the shop page.
+- Customers can place a pickup or delivery order without a customer account.
+- A successful order reduces stock in the same transaction that saves the order. Payment is handled directly with the shop; no payment processor is connected.
+- Storefront and owner APIs are under `/api/shops`, `/api/orders`, `/api/owners`, and `/api/owner/products`.
+
+## Current product boundaries
+
+This is an MVP foundation, not yet a hosted multi-tenant service. It does not include online payment, email/SMS verification, customer accounts, order cancellation/refunds, delivery dispatch, or production deployment hardening. Shop photos are stored under `backend/uploads/` by default (set `APP_UPLOAD_DIR` to choose another location); back up this folder with the database. Product images are supplied as URLs. Before selling it as a hosted service, configure HTTPS, secure session-cookie settings, CSRF protection, backups, database migrations, monitoring, and a production authentication review.
+
+Existing H2 clothing records remain in the old `clothing_items` table. They are not automatically attached to a shop account in this version; export or migrate them before relying on the new marketplace catalog.
