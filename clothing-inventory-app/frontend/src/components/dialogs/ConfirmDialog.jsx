@@ -1,0 +1,3 @@
+export default function ConfirmDialog({title='Please confirm',message,confirmLabel='Confirm',busy=false,onConfirm,onCancel}) {
+  return <div className="dialogBackdrop" onMouseDown={event=>{if(event.target===event.currentTarget)onCancel();}}><section className="confirmDialog" role="alertdialog" aria-modal="true" aria-labelledby="confirmDialogTitle"><span className="eyebrow">CONFIRM ACTION</span><h2 id="confirmDialogTitle">{title}</h2><p>{message}</p><div className="confirmDialogActions"><button type="button" className="buttonLight" onClick={onCancel} disabled={busy}>Cancel</button><button type="button" className={confirmLabel==='Delete'?'buttonDanger':'buttonDark'} onClick={onConfirm} disabled={busy}>{busy?'Working…':confirmLabel}</button></div></section></div>;
+}

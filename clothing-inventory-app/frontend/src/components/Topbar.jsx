@@ -1,0 +1,3 @@
+export default function Topbar({onHome,onOwner,owner,onLogout}) {
+  return <header className="topbar"><button className="topBrand" onClick={onHome}><span className="brandMark smallMark">d.</span><span><b>Daltonganj Local</b><small>Shops around you</small></span></button><nav><button className="navLink" onClick={onHome}>Explore shops</button>{owner?<><button className="ownerBadge" onClick={onOwner}>{owner.ownerName} · Owner</button><button className="navLink" onClick={onLogout}>Sign out</button></>:<button className="buttonOutline navOwner" onClick={onOwner}>Shop owner sign in</button>}</nav></header>;
+}
